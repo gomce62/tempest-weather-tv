@@ -18,7 +18,7 @@ import {
   degreesToCardinal,
   buildWeathermanBriefingFromDashboard,
 } from './tempest-client.js';
-import { WeatherAvatarController, buildIndieForecastFromDashboard, isDarkForAvatar } from './avatar.js';
+import { WeatherAvatarController, buildIndieForecastFromDashboard, getAvatarVariant } from './avatar.js';
 import { MorroBayRadarController } from './radar.js';
 
 const STORAGE_KEYS = {
@@ -927,7 +927,7 @@ function syncAvatarModalVisual() {
     iconCode: cur.icon || 'partly-cloudy-day',
     tempText: tempNum,
     condText: cur.conditions || 'Clear',
-    isNight: isDarkForAvatar(d, cur.icon || ''),
+    variant: getAvatarVariant(d, cur.icon || '', cur.conditions || ''),
   });
 }
 
