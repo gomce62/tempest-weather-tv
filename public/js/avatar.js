@@ -95,7 +95,8 @@ function summarizeHourlyWindow(hours) {
 }
 
 function getTimeOfDayIntro(hr) {
-  const prefix = "Hi, I'm Indie, your Morro Bay Alta Court weather girl. ";
+  const greeting = hr >= 5 && hr < 12 ? 'Good morning' : hr >= 12 && hr < 17 ? 'Good afternoon' : 'Good evening';
+  const prefix = `${greeting}, I'm Indie, your Morro Bay Alta Court weather girl. `;
   if (hr >= 5 && hr < 12) return `${prefix}Today's forecast calls for `;
   if (hr >= 12 && hr < 17) return `${prefix}This afternoon's forecast calls for `;
   if (hr >= 17 && hr < 21) return `${prefix}This evening's forecast calls for `;
@@ -299,7 +300,7 @@ export function formatIndieForecastScript(rawText, tz) {
   if (!clean) {
     return `${intro}mild coastal weather. ${outro}`;
   }
-  if (/^hi,\s*i['’]m indie/i.test(clean)) {
+  if (/^(?:hi|good (?:morning|afternoon|evening)),\s*i['’]m indie/i.test(clean)) {
     return /great rest of your day/i.test(clean) ? clean : `${clean.replace(/\.?\s*$/, '.')} ${outro}`;
   }
   let body = clean
