@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tempest-weather-pwa-v1';
+const CACHE_NAME = 'tempest-weather-pwa-v1.0.25';
 const APP_SHELL = [
   './',
   './index.html',
