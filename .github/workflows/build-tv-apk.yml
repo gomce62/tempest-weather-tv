@@ -33,8 +33,21 @@ jobs:
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           fi
 
+      - name: Decode Signing Keystore
+        env:
+          TV_KEYSTORE_BASE64: ${{ secrets.TV_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$TV_KEYSTORE_BASE64" ]; then
+            echo "$TV_KEYSTORE_BASE64" | base64 -d > android-tv-app/app/release.keystore
+            echo "TV_KEYSTORE_PATH=release.keystore" >> "$GITHUB_ENV"
+          fi
+
       - name: Build TV Release APK
         working-directory: android-tv-app
+        env:
+          TV_KEYSTORE_PASS: ${{ secrets.TV_KEYSTORE_PASS }}
+          TV_KEY_ALIAS: ${{ secrets.TV_KEY_ALIAS }}
+          TV_KEY_PASS: ${{ secrets.TV_KEY_PASS }}
         run: gradle assembleRelease --no-daemon
 
       - name: Prepare APK Artifact

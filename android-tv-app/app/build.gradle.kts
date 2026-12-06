@@ -11,15 +11,27 @@ android {
         applicationId = "com.tempest.weather.tv"
         minSdk = 26
         targetSdk = 34
-        versionCode = 23
-        versionName = "1.0.22"
+        versionCode = 24
+        versionName = "1.0.23"
+    }
+
+    signingConfigs {
+        val ksPath = System.getenv("TV_KEYSTORE_PATH")
+        if (!ksPath.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("TV_KEYSTORE_PASS")
+                keyAlias = System.getenv("TV_KEY_ALIAS")
+                keyPassword = System.getenv("TV_KEY_PASS")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Uses debug keystore for easy personal sideloading if no custom release keystore is configured
-            signingConfig = signingConfigs.getByName("debug")
+            // Use persistent CI release keystore when configured so Android TV updates in place; fall back to debug locally
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 
