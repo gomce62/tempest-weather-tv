@@ -26,6 +26,7 @@ const STORAGE_KEYS = {
   token: 'tempest_api_token',
   units: 'tempest_units',
   mode: 'tempest_mode',
+  demoAvatar: 'tempest_demo_avatar',
 };
 
 const state = {
@@ -33,6 +34,7 @@ const state = {
   token: localStorage.getItem(STORAGE_KEYS.token) || '',
   units: localStorage.getItem(STORAGE_KEYS.units) || 'imperial',
   mode: localStorage.getItem(STORAGE_KEYS.mode) || 'auto', // 'auto' | 'live' | 'demo'
+  demoAvatar: localStorage.getItem(STORAGE_KEYS.demoAvatar) || 'auto', // 'auto' | 'day' | 'night' | 'rain-day' | 'rain-night'
   hasServerApi: false,
   hasServerToken: false,
   wsToken: '',
@@ -141,6 +143,8 @@ const els = {
   inputApiToken: document.getElementById('input-api-token'),
   inputUnits: document.getElementById('input-units'),
   inputMode: document.getElementById('input-mode'),
+  demoAvatarGroup: document.getElementById('demo-avatar-group'),
+  inputDemoAvatar: document.getElementById('input-demo-avatar'),
   inputSaveServer: document.getElementById('input-save-server'),
   saveServerRow: document.getElementById('save-server-row'),
   btnUseDemo: document.getElementById('btn-use-demo'),
@@ -893,6 +897,12 @@ async function loadDashboardData({ manual = false } = {}) {
 
 /* ---------- Settings Modal ---------- */
 
+function syncDemoAvatarVisibility() {
+  if (!els.demoAvatarGroup) return;
+  const isDemoSelected = els.inputMode?.value === 'demo';
+  els.demoAvatarGroup.classList.toggle('hidden', !isDemoSelected);
+}
+
 function openSettingsModal() {
   els.inputStationId.value = state.stationId || '218212';
   els.inputApiToken.value = state.token || '';
@@ -900,7 +910,10 @@ function openSettingsModal() {
     ? 'Configured on server (.env) — paste to replace'
     : 'Paste your Tempest Personal Access Token';
   els.inputUnits.value = state.units;
-  els.inputMode.value = state.mode === 'demo' ? 'demo' : 'live';
+  const isDemoNow = state.mode === 'demo' || (state.mode === 'auto' && !state.token && !state.hasServerToken);
+  els.inputMode.value = isDemoNow ? 'demo' : 'live';
+  if (els.inputDemoAvatar) els.inputDemoAvatar.value = state.demoAvatar || 'auto';
+  syncDemoAvatarVisibility();
   els.saveServerRow.classList.toggle('hidden', !state.hasServerApi);
   els.modalError.classList.add('hidden');
   els.modal.classList.remove('hidden');
@@ -922,12 +935,16 @@ function syncAvatarModalVisual() {
   if (els.avatarAutoplayToggle) {
     els.avatarAutoplayToggle.checked = avatarController.isAutoPlayEnabled();
   }
+  const isDemoActive = state.mode === 'demo' || (state.mode === 'auto' && !state.token && !state.hasServerToken);
+  const avatarVariant = isDemoActive && state.demoAvatar && state.demoAvatar !== 'auto'
+    ? state.demoAvatar
+    : getAvatarVariant(d, cur.icon || '', cur.conditions || '');
   avatarController.updateVisual({
     text: buildIndieForecastFromDashboard(d, lastBriefingText || els.weathermanText?.textContent || ''),
     iconCode: cur.icon || 'partly-cloudy-day',
     tempText: tempNum,
     condText: cur.conditions || 'Clear',
-    variant: getAvatarVariant(d, cur.icon || '', cur.conditions || ''),
+    variant: avatarVariant,
   });
 }
 
@@ -1052,9 +1069,15 @@ function bindEvents() {
     }
   }
 
+  if (els.inputMode) {
+    els.inputMode.addEventListener('change', syncDemoAvatarVisibility);
+  }
+
   els.btnUseDemo.addEventListener('click', () => {
     state.mode = 'demo';
+    state.demoAvatar = els.inputDemoAvatar?.value || 'auto';
     localStorage.setItem(STORAGE_KEYS.mode, 'demo');
+    localStorage.setItem(STORAGE_KEYS.demoAvatar, state.demoAvatar);
     closeSettingsModal();
     loadDashboardData();
   });
@@ -1067,6 +1090,7 @@ function bindEvents() {
     const enteredToken = els.inputApiToken.value.trim();
     const units = els.inputUnits.value;
     const mode = els.inputMode.value;
+    const demoAvatar = els.inputDemoAvatar?.value || 'auto';
 
     if (mode === 'live' && !enteredToken && !state.hasServerToken) {
       els.modalError.textContent = 'Please enter your Tempest Personal Access Token, or choose Showcase Demo Mode.';
@@ -1077,6 +1101,7 @@ function bindEvents() {
     state.stationId = stationId;
     state.units = units;
     state.mode = mode;
+    state.demoAvatar = demoAvatar;
 
     if (enteredToken) {
       state.token = enteredToken;
@@ -1085,6 +1110,7 @@ function bindEvents() {
     localStorage.setItem(STORAGE_KEYS.stationId, stationId);
     localStorage.setItem(STORAGE_KEYS.units, units);
     localStorage.setItem(STORAGE_KEYS.mode, mode);
+    localStorage.setItem(STORAGE_KEYS.demoAvatar, demoAvatar);
 
     if (state.hasServerApi && els.inputSaveServer.checked && enteredToken) {
       try {
