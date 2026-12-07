@@ -377,9 +377,7 @@
     @keyframes avatarPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(1.2); } }
     .avatar-stage { width: 280px; height: 280px; border-radius: 14px; overflow: hidden; border: 1px solid #2e3847; box-shadow: 0 14px 36px rgba(0,0,0,0.5); background: #0f172a; }
     .avatar-svg { position: relative; width: 100%; height: 100%; display: block; }
-    .avatar-svg .av-head { position: absolute; inset: 0; transform-origin: 50% 75%; transition: transform 0.25s ease; will-change: transform; }
-    .avatar-svg.is-speaking .av-head { animation: avHeadTalk 2.8s ease-in-out infinite; }
-    @keyframes avHeadTalk { 0%, 100% { transform: scale(1.012) translateY(0) rotate(0deg); } 25% { transform: scale(1.018) translateY(-1.5px) rotate(-0.55deg); } 55% { transform: scale(1.014) translateY(0.5px) rotate(0.55deg); } 80% { transform: scale(1.016) translateY(-1px) rotate(-0.25deg); } }
+    .avatar-svg .av-head { position: absolute; inset: 0; }
     .avatar-base-img, .avatar-mouth-canvas, .avatar-eyelids-svg, .avatar-card-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
     .avatar-base-img { object-fit: cover; }
     .avatar-svg .av-eyelids { transform-origin: 144px 92px; transform: scaleY(0); opacity: 0; transition: transform 0.08s ease, opacity 0.05s ease; }
@@ -484,7 +482,7 @@
         <div class="brand-text">
           <span>TEMPEST</span>
           <span>WEATHER</span>
-          <span class="brand-version">v1.0.26</span>
+          <span class="brand-version">v1.0.27</span>
         </div>
       </div>
 

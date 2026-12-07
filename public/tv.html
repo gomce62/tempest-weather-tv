@@ -582,9 +582,7 @@
       border: 1.5px solid #2e3847; box-shadow: 0 16px 40px rgba(0,0,0,0.55); background: #0f172a;
     }
     .avatar-svg { position: relative; width: 100%; height: 100%; display: block; }
-    .avatar-svg .av-head { position: absolute; inset: 0; transform-origin: 50% 75%; transition: transform 0.25s ease; }
-    .avatar-svg.is-speaking .av-head { animation: avHeadTalk 2.8s ease-in-out infinite; }
-    @keyframes avHeadTalk { 0%, 100% { transform: scale(1.012) translateY(0) rotate(0deg); } 25% { transform: scale(1.018) translateY(-1.5px) rotate(-0.55deg); } 55% { transform: scale(1.014) translateY(0.5px) rotate(0.55deg); } 80% { transform: scale(1.016) translateY(-1px) rotate(-0.25deg); } }
+    .avatar-svg .av-head { position: absolute; inset: 0; }
     .avatar-base-img, .avatar-mouth-canvas, .avatar-eyelids-svg, .avatar-card-svg {
       position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
     }
@@ -718,7 +716,7 @@
             <path d="M4 19C8.5 14 14.5 14 19 19C23.5 24 29.5 24 34 19C36 16.8 38.5 16 40.5 16.5" stroke="url(#tempestGrad)" stroke-width="3.6" stroke-linecap="round"/>
             <path d="M9 27.5C12.5 24 17 24 20.5 27.5C24 31 28.5 31 32 27.5" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" opacity="0.85"/>
           </svg>
-          <div class="brand-text"><span>TEMPEST</span><span>WEATHER</span><span class="brand-version">v1.0.25</span></div>
+          <div class="brand-text"><span>TEMPEST</span><span>WEATHER</span><span class="brand-version">v1.0.27</span></div>
         </div>
         <div class="station-info">
           <div class="station-title-row">
