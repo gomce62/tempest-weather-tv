@@ -484,7 +484,7 @@
         <div class="brand-text">
           <span>TEMPEST</span>
           <span>WEATHER</span>
-          <span class="brand-version">v1.0.25</span>
+          <span class="brand-version">v1.0.26</span>
         </div>
       </div>
 
@@ -844,6 +844,16 @@
             </select>
           </div>
         </div>
+        <div class="form-group hidden" id="demo-avatar-group">
+          <label for="input-demo-avatar">Demo Mode Avatar</label>
+          <select id="input-demo-avatar">
+            <option value="auto">Auto (Match Time &amp; Weather)</option>
+            <option value="day">Daytime (Clear Beach)</option>
+            <option value="night">Nighttime (Evening Outfit)</option>
+            <option value="rain-day">Daytime Rain (Rain Coat)</option>
+            <option value="rain-night">Nighttime Rain (Evening Trench)</option>
+          </select>
+        </div>
         <div id="modal-error" class="modal-error hidden"></div>
         <div class="modal-actions">
           <button id="btn-use-demo" type="button" class="btn-secondary">Preview Demo Mode</button>
@@ -1060,6 +1070,7 @@
       token: 'tempest_gs_api_token',
       units: 'tempest_gs_units',
       mode: 'tempest_gs_mode',
+      demoAvatar: 'tempest_gs_demo_avatar',
     };
 
     const storedProxy = safeStore.get(STORAGE_KEYS.proxyUrl, null);
@@ -1069,6 +1080,7 @@
       token: safeStore.get(STORAGE_KEYS.token, '') || EMBEDDED_CONFIG.apiToken || '',
       units: safeStore.get(STORAGE_KEYS.units, EMBEDDED_CONFIG.units) || 'imperial',
       mode: safeStore.get(STORAGE_KEYS.mode, 'auto') || 'auto',
+      demoAvatar: safeStore.get(STORAGE_KEYS.demoAvatar, 'auto') || 'auto',
       data: null,
       wsStatus: 'idle',
       lastObsEpoch: Math.floor(Date.now() / 1000) - 15,
@@ -1105,7 +1117,7 @@
       btnUnits: $('btn-units'), btnRefresh: $('btn-refresh'), btnSettings: $('btn-settings'),
       modal: $('settings-modal'), modalClose: $('modal-close'),
       settingsForm: $('settings-form'), inputStationId: $('input-station-id'), inputProxyUrl: $('input-proxy-url'), inputApiToken: $('input-api-token'),
-      inputUnits: $('input-units'), inputMode: $('input-mode'), btnUseDemo: $('btn-use-demo'), modalError: $('modal-error'),
+      inputUnits: $('input-units'), inputMode: $('input-mode'), demoAvatarGroup: $('demo-avatar-group'), inputDemoAvatar: $('input-demo-avatar'), btnUseDemo: $('btn-use-demo'), modalError: $('modal-error'),
       dayDetailModal: $('day-detail-modal'), detailDayTitle: $('detail-day-title'), detailDayCond: $('detail-day-cond'),
       detailDayIcon: $('detail-day-icon'), detailPopVal: $('detail-pop-val'), detailLowVal: $('detail-low-val'),
       detailHighVal: $('detail-high-val'), detailSunriseVal: $('detail-sunrise-val'), detailSunsetVal: $('detail-sunset-val'),
@@ -2090,12 +2102,20 @@
       }
     }
 
+    function syncDemoAvatarVisibility() {
+      if (!els.demoAvatarGroup) return;
+      els.demoAvatarGroup.classList.toggle('hidden', (els.inputMode && els.inputMode.value) !== 'demo');
+    }
+
     function openModal() {
       els.inputStationId.value = state.stationId || '218212';
       els.inputProxyUrl.value = state.proxyUrl || '';
       els.inputApiToken.value = state.token || '';
       els.inputUnits.value = state.units;
-      els.inputMode.value = state.mode === 'demo' ? 'demo' : 'live';
+      const isDemoNow = state.mode === 'demo' || (state.mode === 'auto' && !state.proxyUrl && !state.token);
+      els.inputMode.value = isDemoNow ? 'demo' : 'live';
+      if (els.inputDemoAvatar) els.inputDemoAvatar.value = state.demoAvatar || 'auto';
+      syncDemoAvatarVisibility();
       els.modalError.classList.add('hidden');
       els.modal.classList.remove('hidden');
     }
@@ -2979,7 +2999,11 @@
       if (els.avatarModalMeta) els.avatarModalMeta.textContent = `${st.name || 'Alta Ct'} · Station ${st.stationId || state.stationId}`;
       if (els.avatarAutoplayToggle) els.avatarAutoplayToggle.checked = avatarCtrl.isAutoPlayEnabled();
       const fullText = buildIndieForecastFromDashboard(d, lastBriefingText || (els.weathermanText && els.weathermanText.textContent) || '');
-      avatarCtrl.updateVisual(fullText, cur.icon || 'partly-cloudy-day', tt, cur.conditions || 'Clear', getAvatarVariant(d, cur.icon || '', cur.conditions || ''));
+      const isDemoActive = state.mode === 'demo' || (state.mode === 'auto' && !state.proxyUrl && !state.token);
+      const avatarVariant = isDemoActive && state.demoAvatar && state.demoAvatar !== 'auto'
+        ? state.demoAvatar
+        : getAvatarVariant(d, cur.icon || '', cur.conditions || '');
+      avatarCtrl.updateVisual(fullText, cur.icon || 'partly-cloudy-day', tt, cur.conditions || 'Clear', avatarVariant);
     }
     function openAvatarBriefing(speakNow) {
       if (!els.avatarModal) return;
@@ -3299,8 +3323,13 @@
       loadData(true);
     });
     els.btnRefresh.addEventListener('click', () => loadData(true));
+    if (els.inputMode) els.inputMode.addEventListener('change', syncDemoAvatarVisibility);
     els.btnUseDemo.addEventListener('click', () => {
-      state.mode = 'demo'; safeStore.set(STORAGE_KEYS.mode, 'demo'); closeModal(); loadData(false);
+      state.mode = 'demo';
+      state.demoAvatar = (els.inputDemoAvatar && els.inputDemoAvatar.value) || 'auto';
+      safeStore.set(STORAGE_KEYS.mode, 'demo');
+      safeStore.set(STORAGE_KEYS.demoAvatar, state.demoAvatar);
+      closeModal(); loadData(false);
     });
     els.settingsForm.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -3310,15 +3339,16 @@
       const tok = els.inputApiToken.value.trim();
       const units = els.inputUnits.value;
       const mode = els.inputMode.value;
+      const demoAvatar = (els.inputDemoAvatar && els.inputDemoAvatar.value) || 'auto';
       if (mode === 'live' && !pUrl && !tok) {
         els.modalError.textContent = 'Please enter a Google Apps Script Proxy URL or Tempest API Token, or choose Showcase Demo Mode.';
         els.modalError.classList.remove('hidden');
         return;
       }
-      state.stationId = sid; state.proxyUrl = pUrl; state.token = tok; state.units = units; state.mode = mode;
+      state.stationId = sid; state.proxyUrl = pUrl; state.token = tok; state.units = units; state.mode = mode; state.demoAvatar = demoAvatar;
       safeStore.set(STORAGE_KEYS.stationId, sid); safeStore.set(STORAGE_KEYS.proxyUrl, pUrl);
       safeStore.set(STORAGE_KEYS.token, tok); safeStore.set(STORAGE_KEYS.units, units);
-      safeStore.set(STORAGE_KEYS.mode, mode);
+      safeStore.set(STORAGE_KEYS.mode, mode); safeStore.set(STORAGE_KEYS.demoAvatar, demoAvatar);
       disconnectWs(); state.wsStatus = 'idle';
       closeModal(); loadData(true);
     });
